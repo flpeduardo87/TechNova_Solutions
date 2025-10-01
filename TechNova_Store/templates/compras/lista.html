@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🛒 TechNova Store</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background: #f0f2f5; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        .header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 30px; text-align: center; border-radius: 10px; margin-bottom: 20px; }
+        .carrinho { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        .produtos { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+        .produto-card { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); transition: transform 0.3s; }
+        .produto-card:hover { transform: translateY(-5px); }
+        .produto-card h3 { color: #2c3e50; margin-bottom: 10px; }
+        .preco { font-size: 1.5em; color: #27ae60; font-weight: bold; margin: 10px 0; }
+        .btn { padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; font-size: 14px; transition: background 0.3s; }
+        .btn-comprar { background: #27ae60; color: white; }
+        .btn-comprar:hover { background: #219a52; }
+        .btn-comprar:disabled { background: #95a5a6; cursor: not-allowed; }
+        .btn-finalizar { background: #e74c3c; color: white; padding: 15px; font-size: 16px; }
+        .btn-finalizar:hover { background: #c0392b; }
+        .btn-limpar { background: #f39c12; color: white; padding: 15px; font-size: 16px; }
+        .btn-limpar:hover { background: #e67e22; }
+        .quantidade { width: 80px; padding: 8px; border: 1px solid #ddd; border-radius: 5px; text-align: center; }
+        .estoque { color: #7f8c8d; font-size: 14px; }
+        .carrinho-info { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .botoes-carrinho { display: flex; gap: 10px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🛒 TechNova Store</h1>
+            <p>Sistema de Compras Simples</p>
+        </div>
+
+        <div class="carrinho">
+            <div class="carrinho-info">
+                <div>
+                    <h2>📊 Seu Carrinho</h2>
+                    <p>Itens: {{ itens_carrinho }} | Total: R$ {{ total_carrinho|floatformat:2 }}</p>
+                </div>
+                <div class="botoes-carrinho">
+                    {% if itens_carrinho > 0 %}
+                    <form method="post" action="{% url 'limpar_carrinho' %}" style="display: inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-limpar">🗑️ Limpar</button>
+                    </form>
+                    <form method="post" action="{% url 'finalizar_compra' %}" style="display: inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-finalizar">✅ Finalizar</button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <h2 style="margin: 20px 0; color: #2c3e50;">🎯 Produtos Disponíveis</h2>
+        <div class="produtos">
+            {% for produto in produtos %}
+            <div class="produto-card">
+                <div style="font-size: 3em; text-align: center; margin-bottom: 10px;">{{ produto.imagem }}</div>
+                <h3>{{ produto.nome }}</h3>
+                <p>{{ produto.descricao }}</p>
+                <div class="preco">R$ {{ produto.preco|floatformat:2 }}</div>
+                
+                <p class="estoque">
+                    Estoque: {{ produto.estoque_disponivel }} unidades
+                    {% if produto.quantidade_carrinho > 0 %}
+                    <br><small>(No carrinho: {{ produto.quantidade_carrinho }})</small>
+                    {% endif %}
+                </p>
+                
+                <form method="post" action="{% url 'adicionar_carrinho' produto.id %}" style="margin-top: 15px;">
+                    {% csrf_token %}
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <label><strong>Qtd:</strong></label>
+                        <input type="number" name="quantidade" value="1" min="1" max="{{ produto.estoque_disponivel }}" class="quantidade" {% if produto.estoque_disponivel == 0 %}disabled{% endif %}>
+                        <button type="submit" class="btn btn-comprar" {% if produto.estoque_disponivel == 0 %}disabled{% endif %}>
+                            {% if produto.estoque_disponivel == 0 %}❌ Sem Estoque{% else %}🛒 Adicionar{% endif %}
+                        </button>
+                    </div>
+                </form>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</body>
+</html>
